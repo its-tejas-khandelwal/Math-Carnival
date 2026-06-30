@@ -141,6 +141,12 @@
     text-transform:uppercase;
     letter-spacing:1px;
   }
+  .progress-tag{
+    font-size:0.78rem;
+    color:var(--teal-dark);
+    font-weight:bold;
+    margin-top:2px;
+  }
 
   .ring{
     width:230px;
@@ -309,6 +315,7 @@
 
   <div class="stage">
     <div class="level-tag" id="levelTag">Warm-up Round</div>
+    <div class="progress-tag" id="progressTag">Correct 0/5</div>
     <div class="mascot" id="mascot">🦊</div>
     <div class="ring">
       <div class="question" id="question">3 + 4</div>
@@ -347,6 +354,7 @@
   const streakEl = document.getElementById('streak');
   const levelEl = document.getElementById('level');
   const levelTagEl = document.getElementById('levelTag');
+  const progressTagEl = document.getElementById('progressTag');
   const questionEl = document.getElementById('question');
   const choicesEl = document.getElementById('choices');
   const feedbackEl = document.getElementById('feedback');
@@ -368,6 +376,7 @@
   let score = 0;
   let streak = 0;
   let qCount = 0;
+  let correctCount = 0;
   let timer = null;
   let timeLeft = 100;
   let timeLimit = 10000; // ms, shrinks as levels rise
@@ -435,6 +444,7 @@
   function loadQuestion(){
     locked = false;
     levelTagEl.textContent = levelNames[level - 1];
+    progressTagEl.textContent = `Correct ${correctCount}/${questionsPerLevel}`;
     timeLimit = Math.max(10000 - (level - 1) * 1500, 5000);
     const q = generateQuestion(level);
     questionEl.textContent = q.text;
@@ -467,6 +477,7 @@
     if(isCorrect){
       score += 10 + Math.floor(streak * 2);
       streak += 1;
+      correctCount += 1;
       feedbackEl.style.color = 'var(--teal-dark)';
       feedbackEl.textContent = pickPraise();
       mascotEl.textContent = '🦊';
@@ -476,7 +487,9 @@
       streak = 0;
       if(btnEl) btnEl.classList.add('wrong');
       feedbackEl.style.color = 'var(--coral-dark)';
-      feedbackEl.textContent = timedOut ? "Time's up! Answer was " + correctAnswer : 'Not quite — answer was ' + correctAnswer;
+      feedbackEl.textContent = timedOut
+        ? "Time's up! Answer was " + correctAnswer + " — try the next one!"
+        : 'Not quite — answer was ' + correctAnswer + ', try the next one!';
       mascotEl.textContent = '🙈';
     }
 
@@ -485,7 +498,7 @@
     qCount += 1;
 
     setTimeout(() => {
-      if(qCount >= questionsPerLevel){
+      if(correctCount >= questionsPerLevel){
         finishLevel();
       } else {
         loadQuestion();
@@ -534,13 +547,14 @@
     overlay.classList.remove('show');
     level += 1;
     qCount = 0;
+    correctCount = 0;
     levelEl.textContent = level;
     loadQuestion();
   }
 
   function restartGame(){
     overlay.classList.remove('show');
-    level = 1; score = 0; streak = 0; qCount = 0;
+    level = 1; score = 0; streak = 0; qCount = 0; correctCount = 0;
     unlockedBadges = [];
     badgeShelf.querySelectorAll('.badge').forEach(b => b.classList.remove('unlocked'));
     scoreEl.textContent = '0';
